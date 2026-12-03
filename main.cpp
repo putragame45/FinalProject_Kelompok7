@@ -11,15 +11,21 @@ struct Order{
     int unitPrice;
     int totalPrice;
     string status;
-    Order* next; 
+    
 };
 
+void cariPesananById(){
+
+}
+
+void 
 
 // BACA DULU!!
 // KALIAN COPY PASTE main.cpp DULU YAA GANTI NAMA NYA 
 // MISAL main02.cpp BIAR GAK OVERWRITE main.cpp YANG ASLI
 
 int main(){
+
 
     return 0;
 }
