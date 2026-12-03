@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
-using nammespace std;
+using namespace std;
+
 
 struct Order{
     int orderId;
@@ -13,7 +14,12 @@ struct Order{
     Order* next; 
 };
 
-int main(){
-    
 
+// BACA DULU!!
+// KALIAN COPY PASTE main.cpp DULU YAA GANTI NAMA NYA 
+// MISAL main02.cpp BIAR GAK OVERWRITE main.cpp YANG ASLI
+
+int main(){
+
+    return 0;
 }
