@@ -10,19 +10,15 @@ struct Order {
     int unitPrice;
     int totalPrice;
     string status;
-
+    Order *next;
 };
 
-int faktorial(int num){
-    if(num <= 1){
-        return 1;
-    }
-    return num * faktorial(num - 1);
+Order* cariPesananById(Order* head, int orderId){
+    
 }
 
 int main(){
-    int n = 5;
-    cout << faktorial(n)<< endl;
+    
     return 0;
 }
 
