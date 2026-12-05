@@ -37,14 +37,16 @@ struct Stack {
 };
 
 Order* cariPesananById(Order* head, int orderId){
+
     return nullptr;
 }
 
 bool enqueue(Queue& q, const Order& pesanan){
+    
     return false;
 }
 
 int main() {
-     
+    
     return 0;
 }
