@@ -139,7 +139,7 @@ void tampilAntrean(const Queue& q) {
 
 
 /* ==============================================================
-   BAGIAN ANGGOTA 4 : FR09, FR10, FR11, FR12 (Stack + Sorting)
+   BAGIAN ANGGOTA 4 : FR09, FR10, FR11, FR12 (Stazk + Sorting)
    ============================================================== */
 
 void initStack(Stack& s) {
