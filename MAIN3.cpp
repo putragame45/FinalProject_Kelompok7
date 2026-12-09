@@ -259,7 +259,7 @@ int main(){
                 cout << "Cari Id:   "; cin >> cariId;
                 curr = cariPesananById(head, cariId);
                 if(curr != nullptr){
-                    cout << "\n[Id di Temukan]\nc";
+                    cout << "\n[Id di Temukan]\n";
                     cout << "Order Id:  " << curr->orderId << endl;
                     cout << "Nama:      " << curr->custName << endl;
                     cout << "Menu:      " << curr->menuName << endl;
