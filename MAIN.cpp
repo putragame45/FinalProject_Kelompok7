@@ -18,7 +18,7 @@ struct Order{
 };
 
 struct QueueNode {
-    Order data; // salinan pesanan
+    Order data;
     QueueNode* next;
 };
 struct Queue {
@@ -82,6 +82,8 @@ bool tambahkanAntrean(Queue& antrean, const Order &curr){
     }
     return true;
 }
+
+
 
 int main(){
     Order* head = nullptr;
