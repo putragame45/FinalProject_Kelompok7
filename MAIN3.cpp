@@ -113,6 +113,70 @@ void tampilSemuaPesanan(Order* head){
     }
 }
 
+// FR03: mengubah menu, jumlah, dan harga pesanan yang berstatus PENDING lalu hitung ulang total harga
+bool ubahPesanan(Order* head, int orderId, string menuBaru, int jumlahBaru, int hargaBaru)
+{
+    // pastikan jumlah dan harga lebih dari 0 (tidak negatif)
+    if (jumlahBaru <= 0 || hargaBaru <= 0){
+        return false;
+    }
+
+    // cari node berdasarkan ID
+    Order* current = head;
+    while (current != nullptr && current->orderId != orderId){
+        current = current->next;
+    }
+
+    // ketika ID tidak ditemukan atau status bukan PENDING
+    if (current == nullptr || current->status != STATUS_PENDING){
+        return false;
+    }
+
+    // ganti data lama menjadi data baru
+    current->menuName = menuBaru;
+    current->jumlah = jumlahBaru;
+    current->harga = hargaBaru;
+    current->totalHarga = jumlahBaru * hargaBaru;
+
+    return true;
+}
+
+// FR04: menghapus pesanan yang berstatus PENDING dari linked list dan membetulkan posisi head & tail
+bool hapusPesanan(Order*& head, Order*& tail, int orderId)
+{
+    Order* previous = nullptr;
+    Order* current = head;
+
+    // cari node berdasarkan ID sambil mencatat node sebelumnya
+    while (current != nullptr && current->orderId != orderId){
+        previous = current;
+        current = current->next;
+    }
+
+    // ketika ID tidak ditemukan atau status selain PENDING (proses/selesai)
+    if (current == nullptr || current->status != STATUS_PENDING){
+        return false;
+    }
+
+    if (previous == nullptr){
+        // node pertama: head diarahkan ke node berikutnya
+        head = current->next;
+    }
+    else
+    {
+        // node tengah atau akhir: node sebelum melewati node ini
+        previous->next = current->next;
+    }
+
+    // jika node terakhir yang dihapus, tail mundur ke node sebelumnya (menjadi nullptr kalau list jadi kosong)
+    if (current == tail){
+        tail = previous;
+    }
+
+    delete current;
+    return true;
+}
+
 // FR05
 Order* cariPesananById(Order* head, int orderId){
     Order* curr = head;
@@ -251,8 +315,28 @@ int main(){
                 cout << endl;
                 break;
             case 3:
+                cout << "\n======== Ubah Pesanan ========\n";
+                cout << "Order Id:           "; cin >> cariId;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Nama Menu Baru:     "; getline(cin, menu);
+                cout << "Jumlah Baru:        "; cin >> jumlah;
+                cout << "Harga Satuan Baru:  "; cin >> harga;
+
+                if(!menu.empty() && ubahPesanan(head, cariId, menu, jumlah, harga)){
+                    cout << "\n[Pesanan Berhasil Diubah]\n\n";
+                }else{
+                    cout << "\n[Gagal Diubah: ID Tidak Ditemukan, Bukan PENDING, atau Data Tidak Valid]\n\n";
+                }
                 break;
             case 4:
+                cout << "\n======== Hapus Pesanan ========\n";
+                cout << "Order Id:  "; cin >> cariId;
+
+                if(hapusPesanan(head, tail, cariId)){
+                    cout << "\n[Pesanan Berhasil Dihapus]\n\n";
+                }else{
+                    cout << "\n[Gagal Dihapus: ID Tidak Ditemukan atau Bukan PENDING]\n\n";
+                }
                 break;
             case 5:
                 cout << "\n======== Cari Id ========\n";
