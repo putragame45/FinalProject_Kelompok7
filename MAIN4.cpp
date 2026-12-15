@@ -31,6 +31,7 @@ struct StackNode{
     Order data;
     StackNode* next;
 };
+
 struct Stack {
     StackNode* top;
 };
@@ -51,11 +52,11 @@ void tampilkanMenu(){
     cout << "12.    Urutkan Pesanan dari Total Harga\n";
     cout << "13.    Hitung Pendapatan\n";
     cout << "14.    Hitung Pesanan Selesai\n";
+    cout << "15.    HOME\n";
     cout << "00.    KELUAR\n";
     cout << "==================\n"; 
     cout << "[Input Tanpa 0 di Depan]\n\n";
 }
-
 // FR01
 // nambah pesennan baru di akhir daftar jika data valid dan ID belum ada
 bool tambahPesanan(Order*& head, Order*& tail, int orderId, string custName, string menuName, int jumlah, int harga){
@@ -316,6 +317,21 @@ bool undoPenyelesaianTerakhir(Stack& riwayat, Queue& antrean, Order* head, Order
     return true;
 }
 
+// FR14
+int jumlahSelesai(Order* head){
+    if(head == nullptr){
+        return 0;
+    }
+
+    int hitung = 0;
+    if(head->status == STATUS_DONE){
+        hitung++;
+    }else{
+        hitung += 0;
+    }
+    return hitung + jumlahSelesai(head->next);
+}
+
 int main(){
     Order* head = nullptr;
     Order* tail = nullptr;
@@ -433,6 +449,7 @@ int main(){
                 break;
             case 7: {
                 cout << "\n======== Proses Pesanan (Dapur) ========\n";
+                
                 Order pesananSelesai;
                 if(prosesPesananBerikutnya(antrean, riwayat, head, pesananSelesai)){
                     cout << "\n[Pesanan Selesai Diproses]\n";
@@ -474,11 +491,23 @@ int main(){
                 }
             case 11:
                 break;
-            case 14:
+            case 12:
                 break;
+            case 13:
+                break;    
+            case 14:
+                cout << "\n======== Hitung Pesanan Done ========\n" << endl;
+                int selesai; 
+                selesai = jumlahSelesai(head);
+                printf("JUMLAH PESANAN STATUS DONE [%d]\n\n", selesai);
+                break;
+            case 15:
+                tampilkanMenu();
             case 0:
+                cout << "[KELUAR]\n";
                 break;
             default:
+                cout << "[INPUT TIDAK VALID]\n\n";
                 break;
         }
     }
