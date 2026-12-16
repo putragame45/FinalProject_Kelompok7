@@ -185,7 +185,6 @@ Order* cariPesananById(Order* head, int orderId){
     while (curr != nullptr) {
         if(curr->orderId == orderId){
             return curr;
-            break;
         }
         curr = curr->next;
     }
@@ -320,4 +319,309 @@ bool undoPenyelesaianTerakhir(Stack& riwayat, Queue& antrean, Order* head, Order
 
 // FR11: ngurutno pesenan berdasarkan nama pelanggan (A- Z) dengan Bubble Sort
 void bubbleSortByNama(Order* head){
-    if(head == nullptr || head
+    if(head == nullptr || head->next == nullptr){
+        return;
+    }
+
+    bool adaTukar;
+    Order* batas = nullptr;
+
+    do{
+        adaTukar = false;
+        Order* penelusur = head;
+
+        while(penelusur->next != batas){
+            if(penelusur->custName > penelusur->next->custName){
+                swap(penelusur->orderId, penelusur->next->orderId);
+                swap(penelusur->custName, penelusur->next->custName);
+                swap(penelusur->menuName, penelusur->next->menuName);
+                swap(penelusur->jumlah, penelusur->next->jumlah);
+                swap(penelusur->harga, penelusur->next->harga);
+                swap(penelusur->totalHarga, penelusur->next->totalHarga);
+                swap(penelusur->status, penelusur->next->status);
+                adaTukar = true;
+            }
+            penelusur = penelusur->next;
+        }
+        batas = penelusur;
+    }while(adaTukar);
+}
+
+// FR12: Mengurutkan pesanan berdasarkan totalHarga (ascending: kecil ke besar) dengan Selection Sort
+void selectionSortByTotalHarga(Order* head){
+    if(head == nullptr || head->next == nullptr){
+        return;
+    }
+
+    for(Order* i = head; i->next != nullptr; i = i->next){
+        Order* minNode = i;
+
+        for(Order* j = i->next; j != nullptr; j = j->next){
+            if(j->totalHarga < minNode->totalHarga){
+                minNode = j;
+            }
+        }
+
+        if(minNode != i){
+            swap(i->orderId, minNode->orderId);
+            swap(i->custName, minNode->custName);
+            swap(i->menuName, minNode->menuName);
+            swap(i->jumlah, minNode->jumlah);
+            swap(i->harga, minNode->harga);
+            swap(i->totalHarga, minNode->totalHarga);
+            swap(i->status, minNode->status);
+        }
+    }
+}
+
+// FR13
+int hitungTotalPendapatan(Order* head){
+    if(head == nullptr){
+        return 0;
+    }
+
+    int total = 0;
+    if(head->status == STATUS_DONE){
+        total = head->totalHarga;
+    }
+
+    return total + hitungTotalPendapatan(head->next);
+}
+
+// FR14
+int jumlahSelesai(Order* head){
+    if(head == nullptr){
+        return 0;
+    }
+
+    int hitung = 0;
+    if(head->status == STATUS_DONE){
+        hitung++;
+    }else{
+        hitung += 0;
+    }
+    return hitung + jumlahSelesai(head->next);
+}
+
+int main(){
+    Order* head = nullptr;
+    Order* tail = nullptr;
+    Order* curr = nullptr;
+    Queue antrean;
+    antrean.front = nullptr;
+    antrean.rear = nullptr;
+    Stack riwayat;
+    riwayat.top = nullptr;
+    int id, jumlah, harga;
+    string nama, menu, status;
+    int cariId = -1;
+    int pilih = -1;
+    bool inputValid = true;
+    tampilkanMenu();
+    while(pilih != 0){
+        cout << "Pilih Menu: ";
+        if(!(cin >> pilih)){
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "[INPUT TIDAK VALID - HARUS ANGKA]\n\n";
+            pilih = -1;
+            continue;
+        }
+        switch (pilih) {
+            case 1:
+                inputValid = true;
+                cout << "\n======== Tambah Pesanan ========\n";
+                cout << "Order Id:        ";
+                if(!(cin >> id)){
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "\n[Order Id Harus Berupa Angka]\n\n";
+                    break;
+                }
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+                if(cariPesananById(head, id) != nullptr){
+                    cout << "\n[Order Id Sudah Ada, Pesanan Tidak Ditambahkan]\n\n";
+                    break;
+                }
+
+                cout << "Nama Pelanggan:  ";
+                getline(cin, nama);
+                cout << "Nama Menu:       ";
+                getline(cin, menu);
+                cout << "Jumlah:          ";
+                if(!(cin >> jumlah)){
+                    cin.clear();
+                    inputValid = false;
+                }
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                cout << "Harga Satuan:    ";
+                if(!(cin >> harga)){
+                    cin.clear();
+                    inputValid = false;
+                }
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                if(inputValid && tambahPesanan(head, tail, id, nama, menu, jumlah, harga)){
+                    cout << "\n[Pesanan Berhasil Ditambahkan]\n\n";
+                }else{
+                    cout << "\n[Data Tidak Valid]\n\n";
+                }
+                break;
+            case 2:
+                cout << "\n======== Semua Pesanan ========\n";
+                tampilSemuaPesanan(head);
+                cout << endl;
+                break;
+            case 3:
+                cout << "\n======== Ubah Pesanan ========\n";
+                cout << "Order Id:           "; cin >> cariId;
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+                curr = cariPesananById(head, cariId);
+                if(curr == nullptr){
+                    cout << "\n[ID Tidak Ditemukan]\n\n";
+                    break;
+                }
+
+                cout << "Nama Menu Baru:     "; getline(cin, menu);
+                cout << "Jumlah Baru:        "; cin >> jumlah;
+                cout << "Harga Satuan Baru:  "; cin >> harga;
+
+                if(!menu.empty() && ubahPesanan(head, cariId, menu, jumlah, harga)){
+                    cout << "\n[Pesanan Berhasil Diubah]\n\n";
+                }else{
+                    cout << "\n[Gagal Diubah: ID Tidak Ditemukan, Bukan PENDING, atau Data Tidak Valid]\n\n";
+                }
+                break;
+            case 4:
+                cout << "\n======== Hapus Pesanan ========\n";
+                cout << "Order Id:  "; cin >> cariId;
+
+                if(hapusPesanan(head, tail, cariId)){
+                    cout << "\n[Pesanan Berhasil Dihapus]\n\n";
+                }else{
+                    cout << "\n[Gagal Dihapus: ID Tidak Ditemukan atau Bukan PENDING]\n\n";
+                }
+                break;
+            case 5:
+                cout << "\n======== Cari Id ========\n";
+                cout << "Cari Id:   "; cin >> cariId;
+                curr = cariPesananById(head, cariId);
+                if(curr != nullptr){
+                    cout << "\n[Id di Temukan]\n";
+                    cout << "Order Id:  " << curr->orderId << endl;
+                    cout << "Nama:      " << curr->custName << endl;
+                    cout << "Menu:      " << curr->menuName << endl;
+                    cout << "Jumlah:    " << curr->jumlah << endl;
+                    cout << "Harga:     " << curr->harga << endl;
+                    cout << "Total:     " << curr->totalHarga << endl;
+                    cout << "Status:    " << curr->status << endl;
+                    cout << "===============================\n";
+                    cout << endl;
+                }else{
+                    cout << "\n[Id Tidak Di Temukan]\n\n";
+                }
+                break;
+            case 6:
+                cout << "\n======== Tambahkan Antrean ========\n";
+                cout << "Cari Id:   "; cin >> cariId;
+                curr = cariPesananById(head, cariId);
+                if(curr != nullptr){
+                    if(curr->status == STATUS_PENDING){
+                        curr->status = STATUS_PROCESSING;
+                        if(tambahkanAntrean(antrean, *curr)){
+                             cout << "\n[Sukses Di Tambahkan]\n\n";
+                        }
+                    }else{
+                        cout << "\n[Tidak Sah]\n\n";
+                    }
+
+                }else{
+                    cout << "\n[Id Tidak Di Temukan]\n\n";
+                }
+                break;
+            case 7: {
+                cout << "\n======== Proses Pesanan (Dapur) ========\n";
+                
+                Order pesananSelesai;
+                if(prosesPesananBerikutnya(antrean, riwayat, head, pesananSelesai)){
+                    cout << "\n[Pesanan Selesai Diproses]\n";
+                    cout << "Order Id:  " << pesananSelesai.orderId << endl;
+                    cout << "Nama:      " << pesananSelesai.custName << endl;
+                    cout << "Menu:      " << pesananSelesai.menuName << endl;
+                    cout << "Total:     " << pesananSelesai.totalHarga << endl;
+                    cout << "Status:    " << pesananSelesai.status << endl;
+                    cout << "========================================\n\n";
+                }else{
+                    cout << "\n[Antrean Kosong, Tidak Ada Pesanan Diproses]\n\n";
+                }
+                break;
+            }
+            case 8:
+                cout << "\n======== Semua Antrean ========\n";
+                tampilkanSemuaAntrean(antrean);
+                break;
+            case 9:
+                cout << "\n======== Riwayat Penyelesaian ========\n";
+                tampilkanRiwayatPenyelesaian(riwayat);
+                break;
+            case 10:
+                {
+                cout << "\n======== Undo Penyelesaian Terakhir ========\n";
+                Order pesananDikembalikan;
+                if(undoPenyelesaianTerakhir(riwayat, antrean, head, pesananDikembalikan)){
+                    cout << "\n[Penyelesaian Dibatalkan & Dimasukkan Ulang ke Antrean]\n";
+                    cout << "Order Id:  " << pesananDikembalikan.orderId << endl;
+                    cout << "Nama:      " << pesananDikembalikan.custName << endl;
+                    cout << "Menu:      " << pesananDikembalikan.menuName << endl;
+                    cout << "Total:     " << pesananDikembalikan.totalHarga << endl;
+                    cout << "Status:    " << pesananDikembalikan.status << endl;
+                    cout << "============================================\n\n";
+                }else{
+                    cout << "\n[Riwayat Kosong, Tidak Ada Pesanan untuk Di-undo]\n\n";
+                }
+                break;
+                }
+            case 11:
+                cout << "\n======== Urutkan Pesanan dari Nama ========\n";
+                if(head == nullptr){
+                    cout << "\n[Daftar Pesanan Kosong]\n\n";
+                }else{
+                    bubbleSortByNama(head);
+                    cout << "\n[Pesanan Berhasil Diurutkan dari Nama A-Z]\n\n";
+                    tampilSemuaPesanan(head);
+                }
+                break;
+            case 12:
+                cout << "\n======== Urutkan Pesanan dari Total Harga ========\n";
+                if(head == nullptr){
+                    cout << "\n[Daftar Pesanan Kosong]\n\n";
+                }else{
+                    selectionSortByTotalHarga(head);
+                    cout << "\n[Pesanan Berhasil Diurutkan dari Total Harga Termurah]\n\n";
+                    tampilSemuaPesanan(head);
+                }
+                break;
+            case 13:
+                cout << "\n======== Total Pendapatan ========\n";
+                cout << "Total Pendapatan: Rp " << hitungTotalPendapatan(head) << "\n\n";
+                break;  
+            case 14:
+                cout << "\n======== Hitung Pesanan Done ========\n" << endl;
+                int selesai; 
+                selesai = jumlahSelesai(head);
+                printf("JUMLAH PESANAN STATUS DONE [%d]\n\n", selesai);
+                break;
+            case 15:
+                tampilkanMenu();
+                break;
+            case 0:
+                cout << "[KELUAR]\n";
+                break;
+            default:
+                cout << "[INPUT TIDAK VALID]\n\n";
+                break;
+        }
+    }
+    return 0;
+}
